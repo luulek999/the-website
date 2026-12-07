@@ -25,62 +25,52 @@
       <meta property="twitter:image" content="https://luulek999.github.io/the-website/media/bigguineapig.png">
 
     <style>
-      /* White background by default, untouched until CHESS is typed */
-      html, body {
-        margin: 0;
-        padding: 0;
+      body {
         background-color: #ffffff;
       }
 
-      #main-pic img {
-        display: block;
+      /* Morphing Darwinus image */
+      #hero-darwinus {
+        transition: all 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+        transform-origin: top left;
       }
 
-      /* Morphing clone of Darwinus */
-      #morph-darwinus {
-        position: fixed;
-        z-index: 10001;
-        pointer-events: none;
-        object-fit: cover;
-        transition: top 0.65s cubic-bezier(0.22, 1, 0.36, 1),
-                    left 0.65s cubic-bezier(0.22, 1, 0.36, 1),
-                    width 0.65s cubic-bezier(0.22, 1, 0.36, 1),
-                    height 0.65s cubic-bezier(0.22, 1, 0.36, 1),
-                    border-radius 0.65s cubic-bezier(0.22, 1, 0.36, 1);
-      }
-
-      /* Chess Overlay - keeps white background around the Chess.com card */
+      /* Chess.com style overlay with white outer background */
       #chess-overlay {
         display: none;
         position: fixed;
         inset: 0;
         background: #ffffff;
-        color: #fff;
         font-family: "Comic Sans MS", "Comic Sans", cursive, sans-serif;
-        z-index: 9999;
+        z-index: 9998;
         justify-content: center;
         align-items: center;
-        padding: 12px;
+        padding: 16px;
         box-sizing: border-box;
         opacity: 0;
         transition: opacity 0.45s ease;
-        overflow-y: auto;
       }
 
       #chess-overlay.visible {
+        display: flex;
+      }
+
+      #chess-overlay.faded-in {
         opacity: 1;
       }
 
       .chess-card {
         background: #262421;
+        color: #ffffff;
         border-radius: 10px;
         padding: 14px;
         box-shadow: 0 12px 36px rgba(0, 0, 0, 0.25);
         display: flex;
         flex-direction: column;
         gap: 10px;
-        width: fit-content;
-        max-width: 100%;
+        width: 508px;
+        max-width: 96vw;
+        box-sizing: border-box;
       }
 
       .player-bar {
@@ -88,9 +78,8 @@
         align-items: center;
         justify-content: space-between;
         background: #211f1c;
-        padding: 8px 10px;
+        padding: 8px 12px;
         border-radius: 6px;
-        gap: 10px;
       }
 
       .player-info {
@@ -100,25 +89,12 @@
       }
 
       .avatar {
-        width: 44px;
-        height: 44px;
+        width: 42px;
+        height: 42px;
         border-radius: 6px;
         object-fit: cover;
-        background: #383531;
-        flex-shrink: 0;
-      }
-
-      .guest-avatar {
-        width: 44px;
-        height: 44px;
-        border-radius: 6px;
-        background: #383531;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-weight: 700;
-        font-size: 13px;
-        color: #c3c2c1;
+        background: #4b4c51;
+        border: 2px solid #81b64c;
         flex-shrink: 0;
       }
 
@@ -127,39 +103,26 @@
         align-items: center;
         gap: 6px;
         font-weight: 700;
-        font-size: 15px;
-        color: #ffffff;
+        font-size: 16px;
       }
 
-      .flag-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 3px;
-        background: #383531;
-        padding: 1px 6px;
-        border-radius: 4px;
-        font-size: 11px;
-        color: #e2e1df;
-        font-weight: 600;
-      }
-
-      .flag-icon {
-        width: 16px;
-        height: 12px;
+      .flag-img {
+        width: 20px;
+        height: 14px;
         border-radius: 2px;
         object-fit: cover;
+        display: inline-block;
       }
 
-      .player-rating {
+      .player-sub {
         color: #989795;
         font-size: 13px;
       }
 
-      .turn-status {
+      .turn-pill {
         font-size: 13px;
         font-weight: 700;
         color: #81b64c;
-        text-align: right;
       }
 
       .darwinus-quote {
@@ -171,16 +134,17 @@
         border-left: 4px solid #81b64c;
       }
 
-      /* Strictly locked 8x8 square board using fixed cell dimensions */
+      /* Strict 1:1 square board container */
       .board-wrapper {
         position: relative;
         width: 480px;
         height: 480px;
-        max-width: calc(100vw - 56px);
-        max-height: calc(100vw - 56px);
+        max-width: 100%;
         aspect-ratio: 1 / 1;
+        margin: 0 auto;
         border-radius: 4px;
         overflow: hidden;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
         user-select: none;
       }
 
@@ -198,18 +162,31 @@
         height: 100%;
         overflow: hidden;
         cursor: pointer;
-        box-sizing: border-box;
       }
 
-      /* Light squares: Chess.com cream, Dark squares: Chess.com green */
-      .square.light { background-color: #eeeed2; }
-      .square.dark  { background-color: #769656; }
+      /* Light squares cream, dark squares pure white */
+      .square.light {
+        background-color: #eeeed2;
+      }
 
-      .square.selected { background-color: #f6f669 !important; }
-      .square.last-move { background-color: rgba(246, 246, 105, 0.55) !important; }
-      .square.right-highlight { background-color: rgba(235, 97, 80, 0.75) !important; }
+      .square.dark {
+        background-color: #ffffff;
+      }
+
+      .square.selected {
+        background-color: #f6f669 !important;
+      }
+
+      .square.last-move {
+        background-color: rgba(246, 246, 105, 0.55) !important;
+      }
+
+      .square.right-highlight {
+        background-color: rgba(235, 97, 80, 0.75) !important;
+      }
+
       .square.in-check {
-        background: radial-gradient(circle, #ff3b30 0%, #d70015 70%, transparent 100%) !important;
+        background: radial-gradient(circle, #ff3b30 0%, #d70015 75%, transparent 100%) !important;
       }
 
       .coord-rank {
@@ -218,7 +195,7 @@
         left: 3px;
         font-size: 10px;
         font-weight: 700;
-        line-height: 1;
+        color: #769656;
         pointer-events: none;
         z-index: 2;
       }
@@ -229,15 +206,11 @@
         right: 3px;
         font-size: 10px;
         font-weight: 700;
-        line-height: 1;
+        color: #769656;
         pointer-events: none;
         z-index: 2;
       }
 
-      .light .coord-rank, .light .coord-file { color: #769656; }
-      .dark .coord-rank, .dark .coord-file { color: #eeeed2; }
-
-      /* Absolute positioning guarantees pieces NEVER distort row or column sizes */
       .piece-img {
         position: absolute;
         top: 7%;
@@ -249,15 +222,15 @@
         z-index: 3;
       }
 
-      /* Dark middle dots where selected piece can move */
+      /* Dark middle dots for legal moves */
       .legal-dot {
         position: absolute;
         top: 50%;
         left: 50%;
+        width: 28%;
+        height: 28%;
         transform: translate(-50%, -50%);
-        width: 30%;
-        height: 30%;
-        background: rgba(0, 0, 0, 0.28);
+        background: rgba(30, 30, 30, 0.42);
         border-radius: 50%;
         pointer-events: none;
         z-index: 4;
@@ -265,15 +238,19 @@
 
       .legal-ring {
         position: absolute;
-        inset: 6%;
-        border: 5px solid rgba(0, 0, 0, 0.28);
+        top: 50%;
+        left: 50%;
+        width: 84%;
+        height: 84%;
+        transform: translate(-50%, -50%);
+        border: 4px solid rgba(30, 30, 30, 0.42);
         border-radius: 50%;
+        box-sizing: border-box;
         pointer-events: none;
         z-index: 4;
-        box-sizing: border-box;
       }
 
-      #arrow-layer {
+      #arrow-svg {
         position: absolute;
         inset: 0;
         width: 100%;
@@ -282,14 +259,13 @@
         z-index: 5;
       }
 
-      /* Chess.com Account Link Bar */
+      /* Chess.com Profile Linker Bar */
       .profile-link-bar {
         display: flex;
         gap: 6px;
         background: #211f1c;
         padding: 8px;
         border-radius: 6px;
-        align-items: center;
       }
 
       .profile-input {
@@ -298,7 +274,7 @@
         border: 1px solid #454341;
         border-radius: 5px;
         padding: 6px 10px;
-        color: #fff;
+        color: #ffffff;
         font-family: "Comic Sans MS", "Comic Sans", cursive, sans-serif;
         font-size: 12px;
         outline: none;
@@ -308,30 +284,13 @@
         border-color: #81b64c;
       }
 
-      .btn-link {
-        background: #81b64c;
-        color: #fff;
-        border: none;
-        padding: 6px 12px;
-        border-radius: 5px;
-        font-family: "Comic Sans MS", "Comic Sans", cursive, sans-serif;
-        font-weight: 700;
-        font-size: 12px;
-        cursor: pointer;
-        white-space: nowrap;
-      }
-
-      .btn-link:hover {
-        background: #95c860;
-      }
-
       .controls-row {
         display: flex;
-        justify-content: space-between;
         gap: 8px;
+        justify-content: space-between;
       }
 
-      .btn-green {
+      .btn-chess {
         background: #81b64c;
         color: #fff;
         border: none;
@@ -344,9 +303,11 @@
         box-shadow: 0 3px 0 #5d8834;
       }
 
-      .btn-green:hover { background: #95c860; }
+      .btn-chess:hover {
+        background: #95c860;
+      }
 
-      .btn-dark {
+      .btn-secondary {
         background: #383531;
         color: #e2e1df;
         border: none;
@@ -354,21 +315,23 @@
         border-radius: 6px;
         font-family: "Comic Sans MS", "Comic Sans", cursive, sans-serif;
         font-weight: 700;
-        font-size: 13px;
+        font-size: 12px;
         cursor: pointer;
       }
 
-      .btn-dark:hover { background: #47443f; }
+      .btn-secondary:hover {
+        background: #4a4641;
+      }
     </style>
   </head>
   <body>
     <!-- Original big darwinus page -->
     <picture id="main-pic">
-      <source srcset="./media/bigguineapig.jxl" type="image/jxl">
-      <img id="hero-img" src="./media/bigguineapig.png" width="1000" alt="A big guinea pig sitting on a person's leg.">
+     <source srcset="./media/bigguineapig.jxl" type="image/jxl">
+     <img id="hero-darwinus" src="./media/bigguineapig.png" width="1000" alt="A big guinea pig sitting on a person's leg.">
     </picture>
 
-    <!-- Hidden Chess.com-style UI -->
+    <!-- Hidden Chess.com-style UI unlocked by typing CHESS -->
     <div id="chess-overlay">
       <div class="chess-card">
         <!-- Opponent: Darwinus -->
@@ -378,71 +341,57 @@
             <div>
               <div class="player-name-row">
                 <span>Darwinus</span>
-                <span class="flag-badge">
-                  <img class="flag-icon" src="https://flagcdn.com/w40/pl.png" alt="PL"> PL
-                </span>
+                <img class="flag-img" src="https://flagcdn.com/w40/pl.png" alt="PL" title="Poland">
               </div>
-              <div class="player-rating">Rating: 3200</div>
+              <div class="player-sub">Rating: 3200</div>
             </div>
           </div>
-          <div id="turn-status" class="turn-status">Your turn</div>
+          <div id="turn-status" class="turn-pill">Your turn</div>
         </div>
 
-        <!-- Darwinus Trash Talk -->
         <div id="darwinus-chat" class="darwinus-quote">
           "*wheek wheek* I see mate in 14, human."
         </div>
 
-        <!-- 8x8 Chess Board + SVG Arrow Layer -->
-        <div class="board-wrapper" id="board-wrapper">
+        <!-- 1:1 Square Chess Board + Arrow Layer -->
+        <div class="board-wrapper" id="board-wrapper" oncontextmenu="return false;">
           <div id="board"></div>
-          <svg id="arrow-layer" viewBox="0 0 800 800"></svg>
+          <svg id="arrow-svg" viewBox="0 0 800 800"></svg>
         </div>
 
-        <!-- Player Bar (Auto-updates when Chess.com profile link is entered) -->
+        <!-- Player Bar -->
         <div class="player-bar">
           <div class="player-info">
-            <img id="user-avatar" class="avatar" style="display:none;" alt="Player Avatar">
-            <div id="user-avatar-fallback" class="guest-avatar">YOU</div>
+            <img id="user-avatar" class="avatar" style="border-color:#555;" src="https://www.chess.com/bundles/web/images/user-image.007dad08.svg" alt="You">
             <div>
               <div class="player-name-row">
                 <span id="user-name">Guest</span>
-                <span id="user-flag-badge" class="flag-badge" style="display:none;">
-                  <img id="user-flag-img" class="flag-icon" src="" alt="">
-                  <span id="user-country-code"></span>
-                </span>
+                <img id="user-flag" class="flag-img" style="display:none;" alt="Flag">
               </div>
-              <div id="user-rating" class="player-rating">Rating: ???</div>
+              <div class="player-sub" id="user-elo">Rating: ???</div>
             </div>
           </div>
-          <div style="font-size: 11px; color: #989795; text-align: right;">
-            Right-click drag for arrows
-          </div>
+          <div style="font-size:11px; color:#989795;">Right-click drag for arrows</div>
         </div>
 
-        <!-- Link Chess.com Account Input -->
+        <!-- Link Chess.com Profile -->
         <div class="profile-link-bar">
-          <input
-            id="chesscom-url-input"
-            class="profile-input"
-            type="text"
-            placeholder="Paste Chess.com profile link (e.g. chess.com/member/hikaru)"
-          >
-          <button class="btn-link" onclick="linkChessComProfile()">Link Account</button>
+          <input id="chesscom-url" class="profile-input" type="text" placeholder="Paste Chess.com profile link (e.g. chess.com/member/hikaru)">
+          <button class="btn-secondary" onclick="linkChessComProfile()">Link Profile</button>
         </div>
 
-        <!-- Controls -->
+        <!-- Bottom Buttons -->
         <div class="controls-row">
-          <button class="btn-green" onclick="resetGame()">New Game</button>
-          <button class="btn-dark" onclick="clearArrows()">Clear Arrows</button>
-          <button class="btn-dark" onclick="closeChess()">Exit</button>
+          <button class="btn-chess" onclick="resetGame()">New Game</button>
+          <button class="btn-secondary" onclick="clearArrows()">Clear Arrows</button>
+          <button class="btn-secondary" onclick="closeChess()">Exit</button>
         </div>
       </div>
     </div>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
     <script>
-      // 1. Secret Cheat Code: C - H - E - S - S
+      // 1. Secret Cheat Code Listener: C - H - E - S - S
       const secretCode = ['c', 'h', 'e', 's', 's'];
       let keyBuffer = [];
       let isChessOpen = false;
@@ -451,141 +400,113 @@
         if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
         const key = e.key.toLowerCase();
         keyBuffer.push(key);
-        if (keyBuffer.length > secretCode.length) keyBuffer.shift();
+        if (keyBuffer.length > secretCode.length) {
+          keyBuffer.shift();
+        }
         if (keyBuffer.join('') === secretCode.join('') && !isChessOpen) {
           keyBuffer = [];
-          triggerMorphToChess();
+          activateCheatMorph();
         }
       });
 
-      function triggerMorphToChess() {
+      function activateCheatMorph() {
         isChessOpen = true;
         if (!game) initGame();
 
-        const heroImg = document.getElementById('hero-img');
         const overlay = document.getElementById('chess-overlay');
+        const heroImg = document.getElementById('hero-darwinus');
         const targetAvatar = document.getElementById('darwinus-avatar');
 
+        overlay.classList.add('visible');
+        const targetRect = targetAvatar.getBoundingClientRect();
         const startRect = heroImg.getBoundingClientRect();
 
-        overlay.style.display = 'flex';
-        const endRect = targetAvatar.getBoundingClientRect();
-
-        const clone = document.createElement('img');
-        clone.id = 'morph-darwinus';
-        clone.src = heroImg.currentSrc || heroImg.src;
-        clone.style.top = startRect.top + 'px';
-        clone.style.left = startRect.left + 'px';
-        clone.style.width = startRect.width + 'px';
-        clone.style.height = startRect.height + 'px';
-        clone.style.borderRadius = '0px';
-        document.body.appendChild(clone);
-
-        heroImg.style.visibility = 'hidden';
-        targetAvatar.style.visibility = 'hidden';
+        heroImg.style.position = 'fixed';
+        heroImg.style.top = startRect.top + 'px';
+        heroImg.style.left = startRect.left + 'px';
+        heroImg.style.width = startRect.width + 'px';
+        heroImg.style.height = startRect.height + 'px';
+        heroImg.style.zIndex = '10000';
+        heroImg.style.borderRadius = '6px';
+        heroImg.style.objectFit = 'cover';
 
         requestAnimationFrame(() => {
-          requestAnimationFrame(() => {
-            overlay.classList.add('visible');
-            clone.style.top = endRect.top + 'px';
-            clone.style.left = endRect.left + 'px';
-            clone.style.width = endRect.width + 'px';
-            clone.style.height = endRect.height + 'px';
-            clone.style.borderRadius = '6px';
-          });
+          heroImg.style.top = targetRect.top + 'px';
+          heroImg.style.left = targetRect.left + 'px';
+          heroImg.style.width = targetRect.width + 'px';
+          heroImg.style.height = targetRect.height + 'px';
+          overlay.classList.add('faded-in');
         });
 
         setTimeout(() => {
-          targetAvatar.style.visibility = 'visible';
-          clone.remove();
-        }, 680);
+          heroImg.style.display = 'none';
+        }, 780);
       }
 
       function closeChess() {
         isChessOpen = false;
         const overlay = document.getElementById('chess-overlay');
-        const heroImg = document.getElementById('hero-img');
-        overlay.classList.remove('visible');
+        const heroImg = document.getElementById('hero-darwinus');
+
+        overlay.classList.remove('faded-in');
         setTimeout(() => {
-          overlay.style.display = 'none';
-          heroImg.style.visibility = 'visible';
-        }, 400);
+          overlay.classList.remove('visible');
+          heroImg.style.display = 'block';
+          heroImg.style.position = 'static';
+          heroImg.style.width = '1000px';
+          heroImg.style.height = 'auto';
+          heroImg.style.borderRadius = '0';
+          heroImg.style.zIndex = 'auto';
+        }, 350);
       }
 
-      // 2. Link Chess.com Account via Public API (Avatar, Username, Country, Elo)
+      // 2. Chess.com Public API Profile Linker
       async function linkChessComProfile() {
-        const input = document.getElementById('chesscom-url-input');
-        const raw = input.value.trim();
+        const raw = document.getElementById('chesscom-url').value.trim();
         if (!raw) return;
 
-        // Extract username from full URL (e.g. https://www.chess.com/member/magnuscarlsen) or plain username
-        let username = raw.replace(/\/+$/, '');
-        if (username.includes('/')) {
-          username = username.split('/').pop();
-        }
-        username = username.split('?')[0].toLowerCase();
+        let username = raw.replace(/\/+$/, '').split('/').pop().toLowerCase();
+        const nameEl = document.getElementById('user-name');
+        const eloEl = document.getElementById('user-elo');
+        const avatarEl = document.getElementById('user-avatar');
+        const flagEl = document.getElementById('user-flag');
 
-        const ratingEl = document.getElementById('user-rating');
-        ratingEl.textContent = 'Loading profile...';
+        nameEl.textContent = 'Loading...';
 
         try {
-          const [profileRes, statsRes] = await Promise.all([
-            fetch(`https://api.chess.com/pub/player/${encodeURIComponent(username)}`),
-            fetch(`https://api.chess.com/pub/player/${encodeURIComponent(username)}/stats`)
+          const [profRes, statsRes] = await Promise.all([
+            fetch(`https://api.chess.com/pub/player/${username}`),
+            fetch(`https://api.chess.com/pub/player/${username}/stats`)
           ]);
 
-          if (!profileRes.ok) throw new Error('User not found');
-
-          const profile = await profileRes.json();
+          if (!profRes.ok) throw new Error('User not found');
+          const profile = await profRes.json();
           const stats = statsRes.ok ? await statsRes.json() : {};
 
-          // Update Username
-          document.getElementById('user-name').textContent = profile.username || username;
+          nameEl.textContent = profile.username || username;
+          if (profile.avatar) avatarEl.src = profile.avatar;
 
-          // Update Profile Picture
-          const avatarImg = document.getElementById('user-avatar');
-          const fallbackDiv = document.getElementById('user-avatar-fallback');
-          if (profile.avatar) {
-            avatarImg.src = profile.avatar;
-            avatarImg.style.display = 'block';
-            fallbackDiv.style.display = 'none';
-          } else {
-            avatarImg.style.display = 'none';
-            fallbackDiv.style.display = 'flex';
-            fallbackDiv.textContent = (profile.username || username).slice(0, 2).toUpperCase();
-          }
-
-          // Update Country Flag (profile.country is like "https://api.chess.com/pub/country/PL")
           if (profile.country) {
             const countryCode = profile.country.split('/').pop().toLowerCase();
-            if (countryCode && countryCode.length === 2) {
-              document.getElementById('user-flag-img').src = `https://flagcdn.com/w40/${countryCode}.png`;
-              document.getElementById('user-country-code').textContent = countryCode.toUpperCase();
-              document.getElementById('user-flag-badge').style.display = 'inline-flex';
-            }
+            flagEl.src = `https://flagcdn.com/w40/${countryCode}.png`;
+            flagEl.style.display = 'inline-block';
           }
 
-          // Pick best available Elo (Rapid > Blitz > Bullet > Daily)
           const rapid = stats.chess_rapid?.last?.rating;
           const blitz = stats.chess_blitz?.last?.rating;
           const bullet = stats.chess_bullet?.last?.rating;
-          const daily = stats.chess_daily?.last?.rating;
+          const bestRating = rapid || blitz || bullet;
+          eloEl.textContent = bestRating ? `Rating: ${bestRating}` : 'Rating: Unrated';
 
-          let ratingText = 'Unrated';
-          if (rapid) ratingText = `${rapid} (Rapid)`;
-          else if (blitz) ratingText = `${blitz} (Blitz)`;
-          else if (bullet) ratingText = `${bullet} (Bullet)`;
-          else if (daily) ratingText = `${daily} (Daily)`;
-
-          ratingEl.textContent = `Rating: ${ratingText}`;
           document.getElementById('darwinus-chat').textContent =
-            `"*sniff sniff* Ah, ${profile.username || username}! Prepare to lose!"`;
+            `"*sniffs ${profile.username}* A ${bestRating || 'mystery'} rated challenger? Easy."`;
         } catch (err) {
-          ratingEl.textContent = 'Profile not found — check link!';
+          nameEl.textContent = 'User not found';
+          eloEl.textContent = 'Check username/link';
         }
       }
 
-      // 3. Chess.com Neo Piece Sprites
+      // 3. Chess Game + Fast Alpha-Beta AI (Time-Bounded so it NEVER freezes)
       const PIECE_URLS = {
         wP: 'https://upload.wikimedia.org/wikipedia/commons/4/45/Chess_plt45.svg',
         wN: 'https://upload.wikimedia.org/wikipedia/commons/7/70/Chess_nlt45.svg',
@@ -602,11 +523,11 @@
       };
 
       const QUOTES = [
-        '"*wheek wheek* I see mate in 14, human."',
-        '"*nibbles lettuce* Is that really your best move?"',
-        '"My tiny paws are faster than your calculations."',
-        '"Wheek! You left that diagonal wide open."',
-        '"*happy guinea pig noises* Interesting blunder."'
+        '"Wheek! Interesting move, human."',
+        '"I calculated 4 million lettuce leaves ahead."',
+        '"Are you sure you want to leave that square open?"',
+        '"*nibbles carrot menacingly*"',
+        '"My guinea pig instincts tell me you are in trouble."'
       ];
 
       let game = null;
@@ -623,6 +544,7 @@
         selectedSquare = null;
         legalMoves = [];
         lastMove = null;
+        isBotThinking = false;
         arrows = [];
         highlightedSquares.clear();
         renderBoard();
@@ -631,8 +553,8 @@
       }
 
       function resetGame() {
-        if (isBotThinking) return;
-        document.getElementById('darwinus-chat').textContent = '"*wheek wheek* Fresh board, same result!"';
+        isBotThinking = false;
+        document.getElementById('darwinus-chat').textContent = '"Wheek wheek! Ready for another round."';
         initGame();
       }
 
@@ -641,6 +563,90 @@
         highlightedSquares.clear();
         renderBoard();
         renderArrows();
+      }
+
+      function getSquareFromEvent(e) {
+        const rect = document.getElementById('board-wrapper').getBoundingClientRect();
+        const x = Math.max(0, Math.min(rect.width - 1, e.clientX - rect.left));
+        const y = Math.max(0, Math.min(rect.height - 1, e.clientY - rect.top));
+        const col = Math.floor((x / rect.width) * 8);
+        const row = Math.floor((y / rect.height) * 8);
+        const files = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
+        return files[col] + (8 - row);
+      }
+
+      const wrapper = document.getElementById('board-wrapper');
+      wrapper.addEventListener('mousedown', (e) => {
+        if (e.button === 2) {
+          rightDragStart = getSquareFromEvent(e);
+        } else if (e.button === 0 && (arrows.length > 0 || highlightedSquares.size > 0)) {
+          clearArrows();
+        }
+      });
+
+      wrapper.addEventListener('mouseup', (e) => {
+        if (e.button === 2 && rightDragStart) {
+          const endSq = getSquareFromEvent(e);
+          if (endSq === rightDragStart) {
+            if (highlightedSquares.has(endSq)) highlightedSquares.delete(endSq);
+            else highlightedSquares.add(endSq);
+            renderBoard();
+          } else {
+            const idx = arrows.findIndex(a => a.from === rightDragStart && a.to === endSq);
+            if (idx >= 0) arrows.splice(idx, 1);
+            else arrows.push({ from: rightDragStart, to: endSq });
+            renderArrows();
+          }
+          rightDragStart = null;
+        }
+      });
+
+      function sqToCoords(sq) {
+        const col = sq.charCodeAt(0) - 97;
+        const row = 8 - parseInt(sq[1], 10);
+        return { x: col * 100 + 50, y: row * 100 + 50 };
+      }
+
+      function renderArrows() {
+        const svg = document.getElementById('arrow-svg');
+        svg.innerHTML = '';
+        for (const a of arrows) {
+          const start = sqToCoords(a.from);
+          const end = sqToCoords(a.to);
+          const dx = end.x - start.x;
+          const dy = end.y - start.y;
+          const len = Math.hypot(dx, dy);
+          if (len === 0) continue;
+
+          const ux = dx / len;
+          const uy = dy / len;
+          const px = -uy;
+          const py = ux;
+
+          const headLen = 36;
+          const headWidth = 26;
+          const shaftWidth = 11;
+
+          const sx = start.x + ux * 20;
+          const sy = start.y + uy * 20;
+          const bx = end.x - ux * headLen;
+          const by = end.y - uy * headLen;
+
+          const points = [
+            `${sx + px * shaftWidth},${sy + py * shaftWidth}`,
+            `${bx + px * shaftWidth},${by + py * shaftWidth}`,
+            `${bx + px * headWidth},${by + py * headWidth}`,
+            `${end.x},${end.y}`,
+            `${bx - px * headWidth},${by - py * headWidth}`,
+            `${bx - px * shaftWidth},${by - py * shaftWidth}`,
+            `${sx - px * shaftWidth},${sy - py * shaftWidth}`
+          ].join(' ');
+
+          const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+          poly.setAttribute('points', points);
+          poly.setAttribute('fill', 'rgba(255, 170, 0, 0.82)');
+          svg.appendChild(poly);
+        }
       }
 
       function renderBoard() {
@@ -655,15 +661,12 @@
             const isLight = (r + c) % 2 === 0;
             const sqEl = document.createElement('div');
             sqEl.className = 'square ' + (isLight ? 'light' : 'dark');
-            sqEl.dataset.sq = sqName;
 
             if (selectedSquare === sqName) sqEl.classList.add('selected');
             if (lastMove && (lastMove.from === sqName || lastMove.to === sqName)) {
               sqEl.classList.add('last-move');
             }
-            if (highlightedSquares.has(sqName)) {
-              sqEl.classList.add('right-highlight');
-            }
+            if (highlightedSquares.has(sqName)) sqEl.classList.add('right-highlight');
 
             const piece = board[r][c];
             if (piece && piece.type === 'k' && piece.color === game.turn() && game.in_check()) {
@@ -697,93 +700,9 @@
               sqEl.appendChild(hint);
             }
 
-            sqEl.addEventListener('mousedown', (e) => {
-              if (e.button === 2) {
-                rightDragStart = sqName;
-              } else if (e.button === 0) {
-                if (arrows.length > 0 || highlightedSquares.size > 0) {
-                  arrows = [];
-                  highlightedSquares.clear();
-                  renderArrows();
-                }
-                onSquareClick(sqName);
-              }
-            });
-
-            sqEl.addEventListener('mouseup', (e) => {
-              if (e.button === 2 && rightDragStart) {
-                if (rightDragStart === sqName) {
-                  if (highlightedSquares.has(sqName)) highlightedSquares.delete(sqName);
-                  else highlightedSquares.add(sqName);
-                  renderBoard();
-                } else {
-                  toggleArrow(rightDragStart, sqName);
-                }
-                rightDragStart = null;
-              }
-            });
-
+            sqEl.onclick = () => onSquareClick(sqName);
             boardEl.appendChild(sqEl);
           }
-        }
-      }
-
-      document.getElementById('board-wrapper').addEventListener('contextmenu', (e) => e.preventDefault());
-
-      function toggleArrow(from, to) {
-        const idx = arrows.findIndex(a => a.from === from && a.to === to);
-        if (idx !== -1) arrows.splice(idx, 1);
-        else arrows.push({ from, to });
-        renderArrows();
-      }
-
-      function sqToCoords(sq) {
-        const files = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
-        const c = files.indexOf(sq[0]);
-        const r = 8 - parseInt(sq[1], 10);
-        return { x: c * 100 + 50, y: r * 100 + 50 };
-      }
-
-      function renderArrows() {
-        const svg = document.getElementById('arrow-layer');
-        svg.innerHTML = '';
-        for (const a of arrows) {
-          const start = sqToCoords(a.from);
-          const end = sqToCoords(a.to);
-          const dx = end.x - start.x;
-          const dy = end.y - start.y;
-          const len = Math.hypot(dx, dy);
-          if (len === 0) continue;
-
-          const ux = dx / len;
-          const uy = dy / len;
-          const px = -uy;
-          const py = ux;
-
-          const startOffset = 22;
-          const headLen = 36;
-          const headHalfW = 24;
-          const shaftHalfW = 10;
-
-          const sx = start.x + ux * startOffset;
-          const sy = start.y + uy * startOffset;
-          const bx = end.x - ux * headLen;
-          const by = end.y - uy * headLen;
-
-          const points = [
-            `${sx + px * shaftHalfW},${sy + py * shaftHalfW}`,
-            `${bx + px * shaftHalfW},${by + py * shaftHalfW}`,
-            `${bx + px * headHalfW},${by + py * headHalfW}`,
-            `${end.x},${end.y}`,
-            `${bx - px * headHalfW},${by - py * headHalfW}`,
-            `${bx - px * shaftHalfW},${by - py * shaftHalfW}`,
-            `${sx - px * shaftHalfW},${sy - py * shaftHalfW}`
-          ].join(' ');
-
-          const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
-          poly.setAttribute('points', points);
-          poly.setAttribute('fill', 'rgba(255, 170, 0, 0.85)');
-          svg.appendChild(poly);
         }
       }
 
@@ -797,7 +716,10 @@
           legalMoves = [];
           renderBoard();
           updateStatus();
-          if (!game.game_over()) triggerBotMove();
+
+          if (!game.game_over()) {
+            triggerBotMove();
+          }
           return;
         }
 
@@ -815,21 +737,24 @@
       function updateStatus() {
         const statusEl = document.getElementById('turn-status');
         if (game.in_checkmate()) {
-          statusEl.textContent = game.turn() === 'w' ? 'Darwinus wins!' : 'You won!';
+          statusEl.textContent = game.turn() === 'w' ? 'Darwinus Wins!' : 'You Win!';
         } else if (game.in_draw()) {
           statusEl.textContent = 'Draw!';
         } else {
-          statusEl.textContent = game.turn() === 'w' ? 'Your turn' : 'Thinking...';
+          statusEl.textContent = game.turn() === 'w'
+            ? (game.in_check() ? 'Check! Your turn' : 'Your turn')
+            : 'Thinking...';
         }
       }
 
-      // 4. Minimax AI Engine
+      // Fast Alpha-Beta Engine with Move Ordering & Hard 300ms Time Cap
       const PIECE_VALUES = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 20000 };
-      const PST_PAWN = [,
- ,
- ,
- ,
- ,
+      const PST_PAWN = [
+        [0,  0,  0,  0,  0,  0,  0,  0],
+        [50, 50, 50, 50, 50, 50, 50, 50],
+        [10, 10, 20, 30, 30, 20, 10, 10],
+        [5,  5, 10, 25, 25, 10,  5,  5],
+        [0,  0,  0, 20, 20,  0,  0,  0],
         [5, -5,-10,  0,  0,-10, -5,  5],
         [5, 10, 10,-20,-20, 10, 10,  5],
         [0,  0,  0,  0,  0,  0,  0,  0]
@@ -855,28 +780,45 @@
             let val = PIECE_VALUES[p.type];
             const row = p.color === 'w' ? r : 7 - r;
             if (p.type === 'p') val += PST_PAWN[row][c];
-            if (p.type === 'n') val += PST_KNIGHT[row][c];
+            else if (p.type === 'n') val += PST_KNIGHT[row][c];
             total += p.color === 'w' ? val : -val;
           }
         }
         return total;
       }
 
+      // Order captures & promotions first so alpha-beta prunes ~90% of branches
+      function getOrderedMoves(g) {
+        const moves = g.moves({ verbose: true });
+        moves.sort((a, b) => {
+          const scoreA = (a.captured ? 10 : 0) + (a.promotion ? 9 : 0);
+          const scoreB = (b.captured ? 10 : 0) + (b.promotion ? 9 : 0);
+          return scoreB - scoreA;
+        });
+        return moves;
+      }
+
+      let searchDeadline = 0;
+
       function minimax(g, depth, alpha, beta, isMaximizing) {
+        if (Date.now() > searchDeadline) {
+          return evaluateBoard(g);
+        }
         if (depth === 0 || g.game_over()) {
           if (g.in_checkmate()) return isMaximizing ? -99999 : 99999;
           if (g.in_draw()) return 0;
           return evaluateBoard(g);
         }
-        const moves = g.moves();
+
+        const moves = getOrderedMoves(g);
         if (isMaximizing) {
           let maxEval = -Infinity;
           for (const m of moves) {
             g.move(m);
             const ev = minimax(g, depth - 1, alpha, beta, false);
             g.undo();
-            maxEval = Math.max(maxEval, ev);
-            alpha = Math.max(alpha, ev);
+            if (ev > maxEval) maxEval = ev;
+            if (ev > alpha) alpha = ev;
             if (beta <= alpha) break;
           }
           return maxEval;
@@ -886,8 +828,8 @@
             g.move(m);
             const ev = minimax(g, depth - 1, alpha, beta, true);
             g.undo();
-            minEval = Math.min(minEval, ev);
-            beta = Math.min(beta, ev);
+            if (ev < minEval) minEval = ev;
+            if (ev < beta) beta = ev;
             if (beta <= alpha) break;
           }
           return minEval;
@@ -899,32 +841,34 @@
         updateStatus();
 
         setTimeout(() => {
-          const moves = game.moves({ verbose: true });
-          moves.sort(() => Math.random() - 0.5);
+          try {
+            const moves = getOrderedMoves(game);
+            if (moves.length > 0) {
+              // Hard 300ms time limit so Darwinus ALWAYS responds in under 0.35 seconds
+              searchDeadline = Date.now() + 300;
+              let bestMove = moves[0];
+              let bestVal = Infinity;
 
-          let bestMove = moves[0];
-          let bestVal = Infinity;
+              for (const m of moves) {
+                game.move(m);
+                const val = minimax(game, 2, -Infinity, Infinity, true);
+                game.undo();
+                if (val < bestVal) {
+                  bestVal = val;
+                  bestMove = m;
+                }
+              }
 
-          for (const m of moves) {
-            game.move(m);
-            const val = minimax(game, 2, -Infinity, Infinity, true);
-            game.undo();
-            if (val < bestVal) {
-              bestVal = val;
-              bestMove = m;
+              lastMove = game.move(bestMove);
+              document.getElementById('darwinus-chat').textContent =
+                QUOTES[Math.floor(Math.random() * QUOTES.length)];
             }
+          } finally {
+            isBotThinking = false;
+            renderBoard();
+            updateStatus();
           }
-
-          if (bestMove) {
-            lastMove = game.move(bestMove);
-            document.getElementById('darwinus-chat').textContent =
-              QUOTES[Math.floor(Math.random() * QUOTES.length)];
-          }
-
-          isBotThinking = false;
-          renderBoard();
-          updateStatus();
-        }, 250);
+        }, 120);
       }
     </script>
   </body>
